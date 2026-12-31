@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LESSONS, type Lesson, type LessonLevel } from '../data/lessons';
 import EmailStructureGuide from './EmailStructureGuide';
+import AbbreviationsGuide from './AbbreviationsGuide';
 import EmailPhrasesGuide from './EmailPhrasesGuide';
 import EtiquetteGuide from './EtiquetteGuide';
 import PhraseLibrary from './PhraseLibrary';
@@ -145,6 +146,7 @@ export default function LearnSection({
       <PoliteToneGuide />
       <PhraseLibrary />
       <EtiquetteGuide />
+      <AbbreviationsGuide />
     </div>
   );
 }
