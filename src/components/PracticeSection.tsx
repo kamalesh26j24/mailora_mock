@@ -73,41 +73,81 @@ export default function PracticeSection() {
     return [greeting.trim(), body.trim(), closing.trim()].filter(Boolean).join('\n\n');
   }, [greeting, body, closing]);
 
-  const checks = useMemo(() => {
+  const reviewGroups = useMemo(() => {
     const trimmedSubject = subject.trim();
     const trimmedGreeting = greeting.trim().toLowerCase();
     const trimmedBody = body.trim();
     const lowerBody = trimmedBody.toLowerCase();
     const trimmedClosing = closing.trim().toLowerCase();
-    const words = trimmedBody ? trimmedBody.split(/\s+/).length : 0;
+    const bodyWords = trimmedBody ? trimmedBody.split(/\s+/).length : 0;
+    const subjectWords = trimmedSubject ? trimmedSubject.split(/\s+/).length : 0;
+    const hasShouting = /\b[A-Z]{4,}\b/.test(`${trimmedSubject} ${trimmedBody}`);
 
     return [
       {
-        label: 'Clear subject line (at least 4 words)',
-        done: trimmedSubject.split(/\s+/).filter(Boolean).length >= 4,
+        title: 'Structure',
+        items: [
+          {
+            label: 'Includes a subject line',
+            done: trimmedSubject.length > 0,
+          },
+          {
+            label: 'Includes a formal greeting (Dear, Hello, Good morning)',
+            done: /^(dear|hello|good morning|good afternoon|good evening)\b/.test(trimmedGreeting),
+          },
+          {
+            label: 'Includes a closing & sign-off (Best regards, Sincerely)',
+            done: /(best regards|kind regards|warm regards|sincerely|yours faithfully|yours truly)/.test(
+              trimmedClosing
+            ),
+          },
+        ],
       },
       {
-        label: 'Formal greeting (Dear, Hello, Good morning)',
-        done: /^(dear|hello|good morning|good afternoon|good evening)\b/.test(trimmedGreeting),
+        title: 'Clarity',
+        items: [
+          {
+            label: 'Specific subject line (4–10 words)',
+            done: subjectWords >= 4 && subjectWords <= 10,
+          },
+          {
+            label: 'Well-developed body (20+ words)',
+            done: bodyWords >= 20,
+          },
+          {
+            label: 'Clear purpose or call to action',
+            done: /(writing to|request|could you|would you|please let me know|by\s+\w+)/.test(
+              lowerBody
+            ),
+          },
+        ],
       },
       {
-        label: 'Sufficient body length (20+ words)',
-        done: words >= 20,
-      },
-      {
-        label: 'Polite language in body (please, thank, appreciate, kindly)',
-        done: /(please|thank|appreciate|kindly|regret|apologize)/.test(lowerBody),
-      },
-      {
-        label: 'Formal closing (regards, sincerely, best, yours)',
-        done: /(best regards|kind regards|warm regards|sincerely|yours faithfully|yours truly)/.test(
-          trimmedClosing
-        ),
+        title: 'Politeness',
+        items: [
+          {
+            label: 'Uses courteous language (please, thank, appreciate, kindly)',
+            done: /(please|thank|appreciate|kindly|regret|apologize)/.test(lowerBody),
+          },
+          {
+            label: 'Avoids ALL-CAPS words',
+            done: (trimmedSubject.length > 0 || trimmedBody.length > 0) && !hasShouting,
+          },
+          {
+            label: 'Avoids excessive exclamation marks (!!)',
+            done: (trimmedSubject.length > 0 || trimmedBody.length > 0) && !/!{2,}/.test(`${trimmedSubject} ${trimmedBody}`),
+          },
+        ],
       },
     ];
   }, [subject, greeting, body, closing]);
 
-  const completedCount = checks.filter((c) => c.done).length;
+  const totalChecks = reviewGroups.reduce((sum, g) => sum + g.items.length, 0);
+  const completedCount = reviewGroups.reduce(
+    (sum, g) => sum + g.items.filter((i) => i.done).length,
+    0
+  );
+  const reviewPercent = totalChecks ? Math.round((completedCount / totalChecks) * 100) : 0;
   const wordCount = body.trim() ? body.trim().split(/\s+/).length : 0;
 
   const handleCopyDraft = async () => {
@@ -135,7 +175,7 @@ export default function PracticeSection() {
             Email Writing Practice
           </h3>
           <span className="intro-pill">
-            Checklist: {completedCount}/{checks.length}
+            Review: {completedCount}/{totalChecks}
           </span>
         </div>
 
@@ -250,17 +290,46 @@ export default function PracticeSection() {
           </div>
 
           <div className="lesson-block">
-            <h4 className="lesson-block-title">Live Formal Email Checklist</h4>
-            <ul className="checklist">
-              {checks.map((check) => (
-                <li key={check.label} className={`checklist-item${check.done ? ' done' : ''}`}>
-                  <span className="check-dot" aria-hidden="true">
-                    {check.done ? '✓' : '○'}
-                  </span>
-                  <span>{check.label}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="review-header-row">
+              <h4 className="lesson-block-title" style={{ margin: 0 }}>
+                Email Review Checklist
+              </h4>
+              <span className="review-group-score">{reviewPercent}% Ready</span>
+            </div>
+            <div className="review-progress-bar" aria-label={`Checklist progress ${reviewPercent}%`}>
+              <div
+                className="review-progress-fill"
+                style={{ width: `${reviewPercent}%` }}
+              />
+            </div>
+            <div className="review-groups-grid">
+              {reviewGroups.map((group) => {
+                const groupDone = group.items.filter((i) => i.done).length;
+                return (
+                  <div key={group.title} className="review-group">
+                    <div className="review-group-header">
+                      <span className="review-group-title">{group.title}</span>
+                      <span className="review-group-score">
+                        {groupDone}/{group.items.length}
+                      </span>
+                    </div>
+                    <ul className="checklist">
+                      {group.items.map((check) => (
+                        <li
+                          key={check.label}
+                          className={`checklist-item${check.done ? ' done' : ''}`}
+                        >
+                          <span className="check-dot" aria-hidden="true">
+                            {check.done ? '✓' : '○'}
+                          </span>
+                          <span>{check.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
