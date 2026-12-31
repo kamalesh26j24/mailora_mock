@@ -1,4 +1,10 @@
-export type ExampleCategory = 'Leave Request' | 'Apology' | 'Enquiry' | 'Thank-You';
+export type ExampleCategory =
+  | 'Leave Request'
+  | 'Apology'
+  | 'Enquiry'
+  | 'Thank-You'
+  | 'Meeting Request'
+  | 'Job Application';
 
 export interface EmailExample {
   id: string;
@@ -131,5 +137,34 @@ I truly appreciate your time and continued guidance.
 Sincerely,
 Divya S.
 Department of Computer Science`,
+  },
+  {
+    id: 'ex-meeting-1',
+    category: 'Meeting Request',
+    title: 'Project Review Meeting Request',
+    subject: 'Meeting Request: Sprint Review – Thursday 11:00 AM',
+    body: `Dear Mr. Rao,
+
+I hope you are doing well. Would you be available for a brief 20-minute meeting this Thursday at 11:00 AM to review our latest sprint milestones and confirm next week’s priorities?
+
+Please let me know if another time works better for you.
+
+Best regards,
+Kamalesh M.`,
+  },
+  {
+    id: 'ex-job-1',
+    category: 'Job Application',
+    title: 'Frontend Developer Internship Application',
+    subject: 'Application: Frontend Developer Intern – Kamalesh M.',
+    body: `Dear Hiring Manager,
+
+I am writing to apply for the Frontend Developer Intern position at your organization. I have hands-on experience building responsive React and TypeScript web applications, including Mailora.
+
+I have attached my resume for your review and would welcome the opportunity to discuss how I can contribute to your team.
+
+Sincerely,
+Kamalesh M.
++91 98765 43210`,
   },
 ];
