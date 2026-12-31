@@ -20,13 +20,21 @@ interface ExamplesSectionProps {
 
 export default function ExamplesSection({ savedIds, onToggleSave }: ExamplesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeExample, setActiveExample] = useState<EmailExample | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const visibleExamples =
-    selectedCategory === 'All'
-      ? EMAIL_EXAMPLES
-      : EMAIL_EXAMPLES.filter((item) => item.category === selectedCategory);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleExamples = EMAIL_EXAMPLES.filter((item) => {
+    const matchesCategory =
+      selectedCategory === 'All' || item.category === selectedCategory;
+    const matchesQuery =
+      !normalizedQuery ||
+      item.title.toLowerCase().includes(normalizedQuery) ||
+      item.subject.toLowerCase().includes(normalizedQuery) ||
+      item.body.toLowerCase().includes(normalizedQuery);
+    return matchesCategory && matchesQuery;
+  });
 
   const handleCopy = async (id: string, subject: string, body: string) => {
     const fullText = `Subject: ${subject}\n\n${body}`;
@@ -110,6 +118,17 @@ export default function ExamplesSection({ savedIds, onToggleSave }: ExamplesSect
             </button>
           ))}
         </div>
+      </div>
+
+      <div style={{ padding: '14px 18px 0' }}>
+        <input
+          type="search"
+          className="form-input"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search sample emails by keyword or subject..."
+          aria-label="Search sample emails"
+        />
       </div>
 
       <div className="examples-grid">
