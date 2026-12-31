@@ -1482,6 +1482,65 @@ input {
   cursor: not-allowed;
 }
 
+/* Writing Suggestions */
+.suggestions-card {
+  background: var(--blue-50);
+  border-color: var(--blue-200);
+}
+
+.suggestion-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.suggestion-tag {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  margin-top: 2px;
+}
+
+.suggestion-item.improve .suggestion-tag {
+  background: var(--blue-100);
+  color: var(--blue-800);
+}
+
+.suggestion-item.tone .suggestion-tag {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.suggestion-item.good {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.suggestion-item.good .suggestion-tag {
+  background: #10b981;
+  color: #ffffff;
+}
+
 .review-progress-bar {
   width: 100%;
   height: 8px;

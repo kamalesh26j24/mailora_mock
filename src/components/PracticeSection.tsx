@@ -57,6 +57,7 @@ export default function PracticeSection() {
   const [body, setBody] = useState('');
   const [closing, setClosing] = useState('Best regards,\nYour Name');
   const [copied, setCopied] = useState(false);
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
   const selectedPrompt =
     PRACTICE_PROMPTS.find((p) => p.id === selectedPromptId) ?? PRACTICE_PROMPTS[0];
@@ -149,6 +150,76 @@ export default function PracticeSection() {
   );
   const reviewPercent = totalChecks ? Math.round((completedCount / totalChecks) * 100) : 0;
   const wordCount = body.trim() ? body.trim().split(/\s+/).length : 0;
+
+  const suggestions = useMemo(() => {
+    const tips: { type: 'improve' | 'tone' | 'good'; text: string }[] = [];
+    const trimmedSubject = subject.trim();
+    const lowerGreeting = greeting.trim().toLowerCase();
+    const trimmedBody = body.trim();
+    const lowerBody = trimmedBody.toLowerCase();
+    const lowerClosing = closing.trim().toLowerCase();
+
+    if (!trimmedSubject) {
+      tips.push({
+        type: 'improve',
+        text: 'Add a clear subject line so the recipient immediately understands the topic.',
+      });
+    } else if (trimmedSubject.split(/\s+/).length > 10) {
+      tips.push({
+        type: 'improve',
+        text: 'Try shortening your subject line to under 10 words so it fits neatly on mobile screens.',
+      });
+    }
+
+    if (/^(hey|yo|hi guys)\b/.test(lowerGreeting)) {
+      tips.push({
+        type: 'tone',
+        text: 'Replace casual greetings like "Hey" with "Dear [Name]," or "Hello [Name]," for a formal tone.',
+      });
+    } else if (!lowerGreeting) {
+      tips.push({
+        type: 'improve',
+        text: 'Start with a polite greeting such as "Dear Ms. Sharma,".',
+      });
+    }
+
+    if (/\b(u|ur|thx|pls|asap|btw)\b/.test(lowerBody)) {
+      tips.push({
+        type: 'tone',
+        text: 'Swap text abbreviations (u, thx, pls, asap) for full formal words like "you", "thank you", and "please".',
+      });
+    }
+
+    if (trimmedBody && !/(please|thank|appreciate|kindly|regret|apologize)/.test(lowerBody)) {
+      tips.push({
+        type: 'tone',
+        text: 'Add a courteous phrase such as "Could you please..." or "Thank you for your time."',
+      });
+    }
+
+    if (trimmedBody && trimmedBody.split(/\s+/).length < 20) {
+      tips.push({
+        type: 'improve',
+        text: 'Expand the body slightly to explain your reason, key details, and desired next step.',
+      });
+    }
+
+    if (!lowerClosing) {
+      tips.push({
+        type: 'improve',
+        text: 'Finish with a formal sign-off like "Best regards," followed by your name.',
+      });
+    }
+
+    if (tips.length === 0) {
+      tips.push({
+        type: 'good',
+        text: 'Great work! Your email has a clear structure, polite tone, and strong readability—it looks ready to send.',
+      });
+    }
+
+    return tips;
+  }, [subject, greeting, body, closing]);
 
   const handleCopyDraft = async () => {
     const text = `To: ${to}\nSubject: ${subject}\n\n${fullEmailBody}`;
@@ -261,7 +332,14 @@ export default function PracticeSection() {
           <div className="example-detail-actions">
             <button
               type="button"
-              className={`action-btn primary${copied ? ' copied' : ''}`}
+              className="action-btn primary"
+              onClick={() => setReviewSubmitted(true)}
+            >
+              Review Email
+            </button>
+            <button
+              type="button"
+              className={`action-btn secondary${copied ? ' copied' : ''}`}
               onClick={handleCopyDraft}
               disabled={!fullEmailBody && !subject.trim()}
             >
@@ -276,6 +354,37 @@ export default function PracticeSection() {
               Clear Fields
             </button>
           </div>
+
+          {reviewSubmitted ? (
+            <div className="lesson-block suggestions-card" aria-live="polite">
+              <div className="review-header-row">
+                <h4 className="lesson-block-title" style={{ margin: 0 }}>
+                  Writing Suggestions
+                </h4>
+                <button
+                  type="button"
+                  className="copy-btn"
+                  onClick={() => setReviewSubmitted(false)}
+                >
+                  Dismiss
+                </button>
+              </div>
+              <ul className="suggestion-list">
+                {suggestions.map((tip) => (
+                  <li key={tip.text} className={`suggestion-item ${tip.type}`}>
+                    <span className="suggestion-tag">
+                      {tip.type === 'good'
+                        ? 'Ready'
+                        : tip.type === 'tone'
+                        ? 'Tone'
+                        : 'Structure'}
+                    </span>
+                    <span>{tip.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           <div className="sample-email-box" aria-label="Live email preview">
             <div className="sample-email-header">
