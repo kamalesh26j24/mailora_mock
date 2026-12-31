@@ -1794,6 +1794,110 @@ input {
   }
 }
 
+/* Progress Section */
+.progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.progress-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.progress-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.progress-stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-blue);
+  background: var(--blue-50);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.progress-stat-card:hover {
+  border-color: var(--blue-500);
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-stat-value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--blue-800);
+}
+
+.progress-stat-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-900);
+}
+
+.progress-stat-note {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tracker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tracker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.tracker-item.done {
+  background: var(--blue-50);
+  border-color: var(--blue-200);
+}
+
+.tracker-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tracker-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-900);
+}
+
+.tracker-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .progress-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 /* Section Panel */
 .section-panel-body {
   padding: 22px 18px;

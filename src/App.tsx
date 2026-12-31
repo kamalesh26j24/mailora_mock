@@ -4,6 +4,7 @@ import HomePage from './components/HomePage';
 import LearnSection from './components/LearnSection';
 import { MobileBottomNav, SidebarNav } from './components/Navigation';
 import PracticeSection from './components/PracticeSection';
+import ProgressSection from './components/ProgressSection';
 import SavedSection from './components/SavedSection';
 import { EMAIL_EXAMPLES } from './data/examples';
 import { NAV_ITEMS, type NavSection } from './data/navigation';
@@ -11,6 +12,18 @@ import type { EmailDraft } from './types/draft';
 
 const SAVED_STORAGE_KEY = 'mailora_saved_examples';
 const DRAFTS_STORAGE_KEY = 'mailora_email_drafts';
+const LESSONS_STORAGE_KEY = 'mailora_completed_lessons';
+
+function loadCompletedLessons(): string[] {
+  try {
+    const raw = window.localStorage.getItem(LESSONS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 function loadSavedIds(): string[] {
   try {
@@ -38,6 +51,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('home');
   const [savedIds, setSavedIds] = useState<string[]>(loadSavedIds);
   const [drafts, setDrafts] = useState<EmailDraft[]>(loadDrafts);
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(loadCompletedLessons);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -55,6 +69,20 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [drafts]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LESSONS_STORAGE_KEY, JSON.stringify(completedLessonIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [completedLessonIds]);
+
+  const toggleLessonComplete = (id: string) => {
+    setCompletedLessonIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const toggleSaveExample = (id: string) => {
     setSavedIds((prev) =>
@@ -156,7 +184,10 @@ export default function App() {
               </section>
 
               {activeSection === 'learn' ? (
-                <LearnSection />
+                <LearnSection
+                  completedLessonIds={completedLessonIds}
+                  onToggleLesson={toggleLessonComplete}
+                />
               ) : activeSection === 'examples' ? (
                 <ExamplesSection savedIds={savedIds} onToggleSave={toggleSaveExample} />
               ) : activeSection === 'practice' ? (
@@ -174,6 +205,14 @@ export default function App() {
                   onEditDraft={handleEditDraftFromSaved}
                   onDeleteDraft={handleDeleteDraft}
                   onRemoveExample={toggleSaveExample}
+                  onNavigate={setActiveSection}
+                />
+              ) : activeSection === 'progress' ? (
+                <ProgressSection
+                  completedLessonIds={completedLessonIds}
+                  savedExamplesCount={savedExamples.length}
+                  draftsCount={drafts.length}
+                  onToggleLesson={toggleLessonComplete}
                   onNavigate={setActiveSection}
                 />
               ) : (

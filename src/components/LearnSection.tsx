@@ -10,7 +10,15 @@ type LevelFilter = 'All' | LessonLevel;
 
 const LEVEL_FILTERS: LevelFilter[] = ['All', 'Beginner', 'Intermediate', 'Advanced'];
 
-export default function LearnSection() {
+interface LearnSectionProps {
+  completedLessonIds: string[];
+  onToggleLesson: (id: string) => void;
+}
+
+export default function LearnSection({
+  completedLessonIds,
+  onToggleLesson,
+}: LearnSectionProps) {
   const [selectedLevel, setSelectedLevel] = useState<LevelFilter>('All');
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
 
@@ -62,6 +70,20 @@ export default function LearnSection() {
               <span className="comparison-label">Better</span>
               <p>{activeLesson.betterExample}</p>
             </div>
+          </div>
+
+          <div className="example-detail-actions">
+            <button
+              type="button"
+              className={`action-btn primary${
+                completedLessonIds.includes(activeLesson.id) ? ' copied' : ''
+              }`}
+              onClick={() => onToggleLesson(activeLesson.id)}
+            >
+              {completedLessonIds.includes(activeLesson.id)
+                ? 'Lesson Completed ✓'
+                : 'Mark Lesson Complete'}
+            </button>
           </div>
         </div>
       </section>
