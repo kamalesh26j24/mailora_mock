@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { MobileBottomNav, SidebarNav } from './components/Navigation';
+import { NAV_ITEMS, type NavSection } from './data/navigation';
+
 interface PreviewMessage {
   id: string;
   initials: string;
@@ -38,15 +42,10 @@ const PREVIEW_MESSAGES: PreviewMessage[] = [
   },
 ];
 
-const NAV_ITEMS = [
-  { id: 'inbox', label: 'Inbox', badge: '2', active: true },
-  { id: 'starred', label: 'Starred', active: false },
-  { id: 'sent', label: 'Sent', active: false },
-  { id: 'drafts', label: 'Drafts', active: false },
-  { id: 'archive', label: 'Archive', active: false },
-];
-
 export default function App() {
+  const [activeSection, setActiveSection] = useState<NavSection>('home');
+  const currentItem = NAV_ITEMS.find((item) => item.id === activeSection) ?? NAV_ITEMS[0];
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -56,18 +55,18 @@ export default function App() {
           </div>
           <div className="brand-text">
             <h1 className="brand-title">Mailora</h1>
-            <span className="brand-subtitle">Clean Email Workspace</span>
+            <span className="brand-subtitle">{currentItem.label}</span>
           </div>
         </div>
 
-        <label className="search-bar" aria-label="Search mail">
+        <label className="search-bar" aria-label="Search Mailora">
           <span className="search-icon" aria-hidden="true">
             &#128269;
           </span>
           <input
             className="search-input"
             type="search"
-            placeholder="Search messages, senders, or labels"
+            placeholder="Search lessons, examples, or saved items"
           />
         </label>
 
@@ -79,44 +78,27 @@ export default function App() {
       </header>
 
       <div className="workspace">
-        <aside className="sidebar" aria-label="Mail folders">
-          <button className="compose-btn" type="button">
-            <span aria-hidden="true">+</span>
-            <span>Compose</span>
-          </button>
-
-          <nav className="nav-list">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-item${item.active ? ' active' : ''}`}
-              >
-                <span className="nav-label">{item.label}</span>
-                {item.badge ? <span className="nav-badge">{item.badge}</span> : null}
-              </button>
-            ))}
-          </nav>
-        </aside>
+        <SidebarNav
+          items={NAV_ITEMS}
+          activeSection={activeSection}
+          onSelect={setActiveSection}
+        />
 
         <main className="content-grid">
-          <section className="hero-card" aria-labelledby="hero-heading">
-            <span className="hero-eyebrow">Professional Blue &amp; White UI</span>
-            <h2 id="hero-heading" className="hero-title">
-              Clear, focused email built for speed
+          <section className="hero-card" aria-labelledby="section-heading">
+            <span className="hero-eyebrow">{currentItem.label}</span>
+            <h2 id="section-heading" className="hero-title">
+              {currentItem.title}
             </h2>
-            <p className="hero-desc">
-              A calm blue-and-white interface with modern fonts, generous spacing, and responsive
-              layouts crafted for Android phones, tablets, and desktops.
-            </p>
+            <p className="hero-desc">{currentItem.description}</p>
             <div className="hero-stats">
               <div className="stat-pill">
-                <span className="stat-value">2</span>
-                <span className="stat-label">Unread</span>
+                <span className="stat-value">6</span>
+                <span className="stat-label">Sections</span>
               </div>
               <div className="stat-pill">
-                <span className="stat-value">3</span>
-                <span className="stat-label">Messages</span>
+                <span className="stat-value">{currentItem.label}</span>
+                <span className="stat-label">Active Tab</span>
               </div>
               <div className="stat-pill">
                 <span className="stat-value">100%</span>
@@ -125,64 +107,83 @@ export default function App() {
             </div>
           </section>
 
-          <section className="inbox-card" aria-labelledby="inbox-heading">
-            <div className="inbox-toolbar">
-              <h3 id="inbox-heading" className="inbox-title">
-                Inbox
-              </h3>
-              <div className="filter-tabs" role="tablist" aria-label="Message filters">
-                <button className="tab-btn active" type="button" role="tab" aria-selected="true">
-                  All
-                </button>
-                <button className="tab-btn" type="button" role="tab" aria-selected="false">
-                  Unread
+          {activeSection === 'home' ? (
+            <section className="inbox-card" aria-labelledby="highlights-heading">
+              <div className="inbox-toolbar">
+                <h3 id="highlights-heading" className="inbox-title">
+                  Recent Highlights
+                </h3>
+                <div className="filter-tabs" role="tablist" aria-label="Message filters">
+                  <button className="tab-btn active" type="button" role="tab" aria-selected="true">
+                    All
+                  </button>
+                  <button className="tab-btn" type="button" role="tab" aria-selected="false">
+                    Unread
+                  </button>
+                </div>
+              </div>
+
+              <div className="mail-list">
+                {PREVIEW_MESSAGES.map((mail) => (
+                  <article
+                    key={mail.id}
+                    className={`mail-row${mail.unread ? ' unread' : ''}`}
+                  >
+                    <div className="mail-avatar" aria-hidden="true">
+                      {mail.initials}
+                    </div>
+                    <div className="mail-body">
+                      <div className="mail-sender">
+                        {mail.unread ? <span className="unread-dot" aria-label="Unread" /> : null}
+                        <span>{mail.sender}</span>
+                      </div>
+                      <div className="mail-subject">{mail.subject}</div>
+                      <div className="mail-snippet">{mail.snippet}</div>
+                    </div>
+                    <time className="mail-meta">{mail.time}</time>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section className="inbox-card section-panel" aria-labelledby="panel-heading">
+              <div className="inbox-toolbar">
+                <h3 id="panel-heading" className="inbox-title">
+                  {currentItem.label} Workspace
+                </h3>
+                <button
+                  type="button"
+                  className="tab-btn active"
+                  onClick={() => setActiveSection('home')}
+                >
+                  Back to Home
                 </button>
               </div>
-            </div>
-
-            <div className="mail-list">
-              {PREVIEW_MESSAGES.map((mail) => (
-                <article
-                  key={mail.id}
-                  className={`mail-row${mail.unread ? ' unread' : ''}`}
-                >
-                  <div className="mail-avatar" aria-hidden="true">
-                    {mail.initials}
-                  </div>
-                  <div className="mail-body">
-                    <div className="mail-sender">
-                      {mail.unread ? <span className="unread-dot" aria-label="Unread" /> : null}
-                      <span>{mail.sender}</span>
-                    </div>
-                    <div className="mail-subject">{mail.subject}</div>
-                    <div className="mail-snippet">{mail.snippet}</div>
-                  </div>
-                  <time className="mail-meta">{mail.time}</time>
-                </article>
-              ))}
-            </div>
-          </section>
+              <div className="section-panel-body">
+                <p className="section-panel-text">{currentItem.description}</p>
+                <div className="quick-links">
+                  {NAV_ITEMS.filter((item) => item.id !== activeSection).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="quick-link-chip"
+                      onClick={() => setActiveSection(item.id)}
+                    >
+                      Go to {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
         </main>
       </div>
 
-      <button className="mobile-fab" type="button" aria-label="Compose email">
-        +
-      </button>
-
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        <button className="mobile-nav-btn active" type="button">
-          <span>Inbox</span>
-        </button>
-        <button className="mobile-nav-btn" type="button">
-          <span>Starred</span>
-        </button>
-        <button className="mobile-nav-btn" type="button">
-          <span>Sent</span>
-        </button>
-        <button className="mobile-nav-btn" type="button">
-          <span>Drafts</span>
-        </button>
-      </nav>
+      <MobileBottomNav
+        items={NAV_ITEMS}
+        activeSection={activeSection}
+        onSelect={setActiveSection}
+      />
     </div>
   );
 }
