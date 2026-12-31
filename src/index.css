@@ -2069,6 +2069,118 @@ input {
   color: var(--blue-900);
 }
 
+/* Mobile-Friendly & Responsive Polish */
+html,
+body {
+  overflow-x: clip;
+}
+
+.workspace {
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+@media (max-width: 560px) {
+  .app-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .search-bar {
+    display: none;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  .settings-btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .workspace {
+    padding: 12px 12px calc(18px + var(--safe-bottom));
+    gap: 12px;
+  }
+
+  .hero-card {
+    padding: 18px 16px;
+  }
+
+  .hero-title {
+    font-size: 21px;
+  }
+
+  .hero-cta-row {
+    width: 100%;
+  }
+
+  .hero-cta-row .btn-hero-primary,
+  .hero-cta-row .btn-hero-secondary {
+    flex: 1 1 140px;
+    text-align: center;
+  }
+
+  .inbox-toolbar {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .filter-tabs,
+  .level-tabs,
+  .prompt-chips {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .filter-tabs::-webkit-scrollbar,
+  .level-tabs::-webkit-scrollbar,
+  .prompt-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  .copy-btn,
+  .lesson-open-btn,
+  .quick-link-chip {
+    min-height: 38px;
+  }
+
+  .example-detail-actions {
+    width: 100%;
+  }
+
+  .example-detail-actions .action-btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .mobile-nav-btn {
+    min-height: 54px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-subtitle {
+    display: none;
+  }
+
+  .mobile-nav-label {
+    font-size: 9px;
+  }
+}
+
 /* Section Panel */
 .section-panel-body {
   padding: 22px 18px;
