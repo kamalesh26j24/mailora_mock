@@ -1457,7 +1457,18 @@ input {
 .form-textarea {
   resize: vertical;
   line-height: 1.55;
-  min-height: 170px;
+  min-height: 150px;
+}
+
+.form-textarea-sm {
+  min-height: 76px;
+}
+
+.practice-preview-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .form-input:focus,
