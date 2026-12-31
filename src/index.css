@@ -1203,6 +1203,49 @@ input {
   }
 }
 
+/* Polite Tone Guide */
+.tone-guide-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tone-principles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.rewrite-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rewrite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.rewrite-situation {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-900);
+}
+
+@media (min-width: 768px) {
+  .tone-principles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 /* Section Panel */
 .section-panel-body {
   padding: 22px 18px;
