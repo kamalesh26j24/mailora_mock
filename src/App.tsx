@@ -67,6 +67,8 @@ export default function App() {
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
   const [theme, setTheme] = useState<AppTheme>(loadTheme);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [dataResetVersion, setDataResetVersion] = useState(0);
+  const [headerSearch, setHeaderSearch] = useState('');
 
   useEffect(() => {
     try {
@@ -123,6 +125,7 @@ export default function App() {
     setDrafts([]);
     setCompletedLessonIds([]);
     setEditingDraftId(null);
+    setDataResetVersion((v) => v + 1);
     try {
       window.localStorage.removeItem(SAVED_STORAGE_KEY);
       window.localStorage.removeItem(DRAFTS_STORAGE_KEY);
@@ -130,6 +133,23 @@ export default function App() {
       window.localStorage.removeItem('mailora_personal_notes');
     } catch {
       // Ignore storage errors
+    }
+  };
+
+  const handleHeaderSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = headerSearch.trim().toLowerCase();
+    if (!q) return;
+    if (q.includes('leave') || q.includes('apolog') || q.includes('enquir') || q.includes('thank')) {
+      setActiveSection('examples');
+    } else if (q.includes('draft') || q.includes('note') || q.includes('save')) {
+      setActiveSection('saved');
+    } else if (q.includes('practice') || q.includes('write')) {
+      setActiveSection('practice');
+    } else if (q.includes('progress') || q.includes('track')) {
+      setActiveSection('progress');
+    } else {
+      setActiveSection('learn');
     }
   };
 
@@ -200,16 +220,19 @@ export default function App() {
           </div>
         </div>
 
-        <label className="search-bar" aria-label="Search Mailora">
+        <form className="search-bar" role="search" onSubmit={handleHeaderSearchSubmit}>
           <span className="search-icon" aria-hidden="true">
             &#128269;
           </span>
           <input
             className="search-input"
             type="search"
+            value={headerSearch}
+            onChange={(e) => setHeaderSearch(e.target.value)}
             placeholder="Search lessons, examples, or saved items"
+            aria-label="Search Mailora"
           />
-        </label>
+        </form>
 
         <div className="header-actions">
           <button
@@ -268,6 +291,7 @@ export default function App() {
                 />
               ) : activeSection === 'saved' ? (
                 <SavedSection
+                  key={dataResetVersion}
                   drafts={drafts}
                   savedExamples={savedExamples}
                   onEditDraft={handleEditDraftFromSaved}

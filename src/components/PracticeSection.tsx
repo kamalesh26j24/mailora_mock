@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { EmailDraft } from '../types/draft';
 
 interface PracticeSectionProps {
@@ -88,6 +88,18 @@ export default function PracticeSection({
     setClosing(draft.closing);
     setReviewSubmitted(false);
   };
+
+  useEffect(() => {
+    if (!editingDraftId) return;
+    const match = drafts.find((d) => d.id === editingDraftId);
+    if (match) {
+      setTo(match.to);
+      setSubject(match.subject);
+      setGreeting(match.greeting);
+      setBody(match.body);
+      setClosing(match.closing);
+    }
+  }, [editingDraftId, drafts]);
 
   const handleCancelEdit = () => {
     onSelectDraftToEdit(null);
