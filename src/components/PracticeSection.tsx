@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EmailDraft } from '../types/draft';
+import EmailQuiz from './EmailQuiz';
 
 interface PracticeSectionProps {
   drafts: EmailDraft[];
@@ -566,6 +567,8 @@ export default function PracticeSection({
           </div>
         </div>
       </section>
+
+      <EmailQuiz />
     </div>
   );
 }
