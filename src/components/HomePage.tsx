@@ -1,32 +1,6 @@
 import { useState } from 'react';
+import { DAILY_TIPS } from '../data/dailyTips';
 import type { NavSection } from '../data/navigation';
-
-const DAILY_TIPS = [
-  {
-    title: 'Lead with the purpose',
-    text: 'Put the main reason for your email in the first two sentences so busy readers immediately know what you need.',
-  },
-  {
-    title: 'Keep subject lines mobile-friendly',
-    text: 'Aim for 5–8 clear words so your subject line never gets cut off on Android notification bars.',
-  },
-  {
-    title: 'Use one email per topic',
-    text: 'Combining unrelated requests in a single email makes replies slower and easier to miss.',
-  },
-  {
-    title: 'Proofread names before hitting send',
-    text: 'Double-check the spelling of the recipient’s name, title, and any attached dates or links.',
-  },
-  {
-    title: 'End with a clear next step',
-    text: 'Tell the reader exactly what action you need and mention a polite deadline when relevant.',
-  },
-  {
-    title: 'Read it out loud once',
-    text: 'Reading a draft aloud helps catch stiff phrasing, missing words, or accidentally blunt sentences.',
-  },
-];
 
 interface HomePageProps {
   onNavigate: (section: NavSection) => void;
@@ -136,9 +110,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
           </button>
         </div>
         <div className="daily-tip-body">
-          <span className="qa-badge">
-            Tip {tipIndex + 1} of {DAILY_TIPS.length}
-          </span>
+          <div className="example-card-mini-actions">
+            <span className="qa-badge">{currentTip.category}</span>
+            <span className="intro-muted">
+              Tip {tipIndex + 1} of {DAILY_TIPS.length}
+            </span>
+          </div>
           <h4 className="daily-tip-title">{currentTip.title}</h4>
           <p className="daily-tip-text">{currentTip.text}</p>
         </div>
