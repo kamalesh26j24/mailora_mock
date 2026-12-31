@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import HomePage from './components/HomePage';
+import LearnSection from './components/LearnSection';
 import { MobileBottomNav, SidebarNav } from './components/Navigation';
 import { NAV_ITEMS, type NavSection } from './data/navigation';
 
@@ -58,35 +59,39 @@ export default function App() {
                 <p className="hero-desc">{currentItem.description}</p>
               </section>
 
-              <section className="inbox-card section-panel" aria-labelledby="panel-heading">
-                <div className="inbox-toolbar">
-                  <h3 id="panel-heading" className="inbox-title">
-                    {currentItem.label} Workspace
-                  </h3>
-                  <button
-                    type="button"
-                    className="tab-btn active"
-                    onClick={() => setActiveSection('home')}
-                  >
-                    Back to Home
-                  </button>
-                </div>
-                <div className="section-panel-body">
-                  <p className="section-panel-text">{currentItem.description}</p>
-                  <div className="quick-links">
-                    {NAV_ITEMS.filter((item) => item.id !== activeSection).map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className="quick-link-chip"
-                        onClick={() => setActiveSection(item.id)}
-                      >
-                        Go to {item.label}
-                      </button>
-                    ))}
+              {activeSection === 'learn' ? (
+                <LearnSection />
+              ) : (
+                <section className="inbox-card section-panel" aria-labelledby="panel-heading">
+                  <div className="inbox-toolbar">
+                    <h3 id="panel-heading" className="inbox-title">
+                      {currentItem.label} Workspace
+                    </h3>
+                    <button
+                      type="button"
+                      className="tab-btn active"
+                      onClick={() => setActiveSection('home')}
+                    >
+                      Back to Home
+                    </button>
                   </div>
-                </div>
-              </section>
+                  <div className="section-panel-body">
+                    <p className="section-panel-text">{currentItem.description}</p>
+                    <div className="quick-links">
+                      {NAV_ITEMS.filter((item) => item.id !== activeSection).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="quick-link-chip"
+                          onClick={() => setActiveSection(item.id)}
+                        >
+                          Go to {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
             </>
           )}
         </main>
