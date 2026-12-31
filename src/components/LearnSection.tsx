@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LESSONS, type Lesson, type LessonLevel } from '../data/lessons';
 import EmailStructureGuide from './EmailStructureGuide';
+import SubjectLineGuide from './SubjectLineGuide';
 
 type LevelFilter = 'All' | LessonLevel;
 
@@ -113,6 +114,7 @@ export default function LearnSection() {
       </section>
 
       <EmailStructureGuide />
+      <SubjectLineGuide />
     </div>
   );
 }
