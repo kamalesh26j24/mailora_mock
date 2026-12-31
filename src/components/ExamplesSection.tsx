@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EMAIL_EXAMPLES, type ExampleCategory } from '../data/examples';
+import { EMAIL_EXAMPLES, type EmailExample, type ExampleCategory } from '../data/examples';
 
 type CategoryFilter = 'All' | ExampleCategory;
 
@@ -11,8 +11,14 @@ const CATEGORY_FILTERS: CategoryFilter[] = [
   'Thank-You',
 ];
 
-export default function ExamplesSection() {
+interface ExamplesSectionProps {
+  savedIds: string[];
+  onToggleSave: (id: string) => void;
+}
+
+export default function ExamplesSection({ savedIds, onToggleSave }: ExamplesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
+  const [activeExample, setActiveExample] = useState<EmailExample | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const visibleExamples =
@@ -30,6 +36,57 @@ export default function ExamplesSection() {
       // Fallback: ignore if clipboard API is unavailable
     }
   };
+
+  if (activeExample) {
+    const isSaved = savedIds.includes(activeExample.id);
+    const isCopied = copiedId === activeExample.id;
+
+    return (
+      <section className="inbox-card example-detail" aria-labelledby="example-detail-title">
+        <div className="inbox-toolbar lesson-reader-bar">
+          <button
+            type="button"
+            className="tab-btn active"
+            onClick={() => setActiveExample(null)}
+          >
+            &larr; All Examples
+          </button>
+          <span className="qa-badge">{activeExample.category}</span>
+        </div>
+
+        <div className="example-detail-body">
+          <h3 id="example-detail-title" className="lesson-reader-title">
+            {activeExample.title}
+          </h3>
+
+          <div className="example-subject">
+            <strong>Subject:</strong> {activeExample.subject}
+          </div>
+
+          <pre className="example-body example-detail-text">{activeExample.body}</pre>
+
+          <div className="example-detail-actions">
+            <button
+              type="button"
+              className={`action-btn primary${isCopied ? ' copied' : ''}`}
+              onClick={() =>
+                handleCopy(activeExample.id, activeExample.subject, activeExample.body)
+              }
+            >
+              {isCopied ? 'Copied to Clipboard!' : 'Copy Email'}
+            </button>
+            <button
+              type="button"
+              className={`action-btn secondary${isSaved ? ' saved' : ''}`}
+              onClick={() => onToggleSave(activeExample.id)}
+            >
+              {isSaved ? 'Saved' : 'Save Example'}
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="inbox-card" aria-labelledby="examples-heading">
@@ -54,25 +111,44 @@ export default function ExamplesSection() {
       </div>
 
       <div className="examples-grid">
-        {visibleExamples.map((item) => (
-          <article key={item.id} className="example-card">
-            <div className="example-card-top">
-              <span className="qa-badge">{item.category}</span>
+        {visibleExamples.map((item) => {
+          const isSaved = savedIds.includes(item.id);
+          return (
+            <article key={item.id} className="example-card">
+              <div className="example-card-top">
+                <span className="qa-badge">{item.category}</span>
+                <div className="example-card-mini-actions">
+                  <button
+                    type="button"
+                    className={`copy-btn${isSaved ? ' copied' : ''}`}
+                    onClick={() => onToggleSave(item.id)}
+                  >
+                    {isSaved ? 'Saved' : 'Save'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`copy-btn${copiedId === item.id ? ' copied' : ''}`}
+                    onClick={() => handleCopy(item.id, item.subject, item.body)}
+                  >
+                    {copiedId === item.id ? 'Copied!' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+              <h4 className="example-card-title">{item.title}</h4>
+              <div className="example-subject">
+                <strong>Subject:</strong> {item.subject}
+              </div>
+              <pre className="example-body">{item.body}</pre>
               <button
                 type="button"
-                className={`copy-btn${copiedId === item.id ? ' copied' : ''}`}
-                onClick={() => handleCopy(item.id, item.subject, item.body)}
+                className="lesson-open-btn"
+                onClick={() => setActiveExample(item)}
               >
-                {copiedId === item.id ? 'Copied!' : 'Copy'}
+                Open Example Page &rarr;
               </button>
-            </div>
-            <h4 className="example-card-title">{item.title}</h4>
-            <div className="example-subject">
-              <strong>Subject:</strong> {item.subject}
-            </div>
-            <pre className="example-body">{item.body}</pre>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </section>
   );
