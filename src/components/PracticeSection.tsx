@@ -19,6 +19,7 @@ interface PracticePrompt {
   suggestedSubject: string;
   suggestedGreeting: string;
   suggestedClosing: string;
+  starterBody: string;
 }
 
 const PRACTICE_PROMPTS: PracticePrompt[] = [
@@ -30,6 +31,8 @@ const PRACTICE_PROMPTS: PracticePrompt[] = [
     suggestedSubject: '',
     suggestedGreeting: '',
     suggestedClosing: '',
+    starterBody:
+      'I hope you are doing well. I am writing to share a quick update regarding our upcoming schedule. Could you please confirm whether everything looks good on your side?',
   },
   {
     id: 'leave',
@@ -39,6 +42,8 @@ const PRACTICE_PROMPTS: PracticePrompt[] = [
     suggestedSubject: 'Leave Request: Medical Leave for Tomorrow',
     suggestedGreeting: 'Dear Ms. Sharma,',
     suggestedClosing: 'Best regards,\nYour Name',
+    starterBody:
+      'I hope you are doing well. I am writing to request one day of medical leave tomorrow as I am feeling unwell. I will ensure all pending tasks are updated before I return.',
   },
   {
     id: 'followup',
@@ -48,6 +53,8 @@ const PRACTICE_PROMPTS: PracticePrompt[] = [
     suggestedSubject: 'Thank You – Frontend Intern Interview',
     suggestedGreeting: 'Dear Mr. Nair,',
     suggestedClosing: 'Sincerely,\nYour Name',
+    starterBody:
+      'Thank you very much for speaking with me yesterday about the Frontend Intern role. I truly enjoyed learning about your team and look forward to hearing about the next steps.',
   },
   {
     id: 'apology',
@@ -57,6 +64,8 @@ const PRACTICE_PROMPTS: PracticePrompt[] = [
     suggestedSubject: 'Apology for Delay: Weekly Progress Report',
     suggestedGreeting: 'Dear Ms. Patel,',
     suggestedClosing: 'Kind regards,\nYour Name',
+    starterBody:
+      'I sincerely apologize for the delay in sharing the weekly progress report. I am completing the final review now and will send it by 11:00 AM tomorrow. Thank you for your patience.',
   },
 ];
 
@@ -328,7 +337,18 @@ export default function PracticeSection({
           </div>
 
           <div className="practice-scenario">
-            <strong>Scenario:</strong> {selectedPrompt.scenario}
+            <div className="review-header-row" style={{ marginBottom: 0 }}>
+              <span>
+                <strong>Scenario:</strong> {selectedPrompt.scenario}
+              </span>
+              <button
+                type="button"
+                className="copy-btn"
+                onClick={() => setBody(selectedPrompt.starterBody)}
+              >
+                Insert Starter
+              </button>
+            </div>
           </div>
 
           <div className="practice-form">
