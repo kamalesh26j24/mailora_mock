@@ -2272,6 +2272,12 @@ body {
   color: var(--text-secondary);
 }
 
+.locked-badge {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+}
+
 /* Section Panel */
 .section-panel-body {
   padding: 22px 18px;

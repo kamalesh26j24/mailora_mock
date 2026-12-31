@@ -22,6 +22,14 @@ export default function ProgressSection({
     ? Math.round((completedCount / totalLessons) * 100)
     : 0;
 
+  const badges = [
+    { title: 'First Lesson', unlocked: completedCount >= 1 },
+    { title: 'Halfway There', unlocked: completionPercent >= 50 },
+    { title: 'All Lessons Done', unlocked: completedCount === totalLessons },
+    { title: 'Draft Writer', unlocked: draftsCount >= 1 },
+    { title: 'Collector', unlocked: savedExamplesCount >= 2 },
+  ];
+
   const activities = [
     {
       label: 'Lessons Completed',
@@ -88,6 +96,20 @@ export default function ProgressSection({
                 <span className="progress-stat-note">{item.note}</span>
               </button>
             ))}
+          </div>
+
+          <div className="lesson-block">
+            <h4 className="lesson-block-title">Milestones &amp; Badges</h4>
+            <div className="quick-links">
+              {badges.map((badge) => (
+                <span
+                  key={badge.title}
+                  className={`qa-badge${badge.unlocked ? '' : ' locked-badge'}`}
+                >
+                  {badge.unlocked ? `★ ${badge.title}` : badge.title}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
