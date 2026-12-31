@@ -6,6 +6,7 @@ import { MobileBottomNav, SidebarNav } from './components/Navigation';
 import PracticeSection from './components/PracticeSection';
 import ProgressSection from './components/ProgressSection';
 import SavedSection from './components/SavedSection';
+import SettingsModal, { type AppTheme } from './components/SettingsModal';
 import { EMAIL_EXAMPLES } from './data/examples';
 import { NAV_ITEMS, type NavSection } from './data/navigation';
 import type { EmailDraft } from './types/draft';
@@ -13,6 +14,17 @@ import type { EmailDraft } from './types/draft';
 const SAVED_STORAGE_KEY = 'mailora_saved_examples';
 const DRAFTS_STORAGE_KEY = 'mailora_email_drafts';
 const LESSONS_STORAGE_KEY = 'mailora_completed_lessons';
+const THEME_STORAGE_KEY = 'mailora_theme';
+
+function loadTheme(): AppTheme {
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === 'soft-sky' || raw === 'midnight-blue') return raw;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'classic-blue';
+}
 
 function loadCompletedLessons(): string[] {
   try {
@@ -53,6 +65,8 @@ export default function App() {
   const [drafts, setDrafts] = useState<EmailDraft[]>(loadDrafts);
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(loadCompletedLessons);
   const [editingDraftId, setEditingDraftId] = useState<string | null>(null);
+  const [theme, setTheme] = useState<AppTheme>(loadTheme);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -77,6 +91,47 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [completedLessonIds]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [theme]);
+
+  const handleExportData = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      theme,
+      savedExampleIds: savedIds,
+      completedLessonIds,
+      drafts,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'mailora-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleClearAllData = () => {
+    setSavedIds([]);
+    setDrafts([]);
+    setCompletedLessonIds([]);
+    setEditingDraftId(null);
+    try {
+      window.localStorage.removeItem(SAVED_STORAGE_KEY);
+      window.localStorage.removeItem(DRAFTS_STORAGE_KEY);
+      window.localStorage.removeItem(LESSONS_STORAGE_KEY);
+      window.localStorage.removeItem('mailora_personal_notes');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const toggleLessonComplete = (id: string) => {
     setCompletedLessonIds((prev) =>
@@ -157,7 +212,20 @@ export default function App() {
         </label>
 
         <div className="header-actions">
-          <button className="avatar-btn" type="button" aria-label="Account profile">
+          <button
+            className="settings-btn"
+            type="button"
+            aria-label="Open settings"
+            onClick={() => setSettingsOpen(true)}
+          >
+            Settings
+          </button>
+          <button
+            className="avatar-btn"
+            type="button"
+            aria-label="Account profile and settings"
+            onClick={() => setSettingsOpen(true)}
+          >
             KM
           </button>
         </div>
@@ -255,6 +323,20 @@ export default function App() {
         items={NAV_ITEMS}
         activeSection={activeSection}
         onSelect={setActiveSection}
+      />
+
+      <SettingsModal
+        isOpen={settingsOpen}
+        theme={theme}
+        onChangeTheme={setTheme}
+        stats={{
+          savedExamples: savedIds.length,
+          drafts: drafts.length,
+          completedLessons: completedLessonIds.length,
+        }}
+        onExportData={handleExportData}
+        onClearAllData={handleClearAllData}
+        onClose={() => setSettingsOpen(false)}
       />
     </div>
   );
