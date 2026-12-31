@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ExamplesSection from './components/ExamplesSection';
 import HomePage from './components/HomePage';
 import LearnSection from './components/LearnSection';
+import PracticeSection from './components/PracticeSection';
 import { MobileBottomNav, SidebarNav } from './components/Navigation';
 import { EMAIL_EXAMPLES } from './data/examples';
 import { NAV_ITEMS, type NavSection } from './data/navigation';
@@ -95,6 +96,8 @@ export default function App() {
                 <LearnSection />
               ) : activeSection === 'examples' ? (
                 <ExamplesSection savedIds={savedIds} onToggleSave={toggleSaveExample} />
+              ) : activeSection === 'practice' ? (
+                <PracticeSection />
               ) : activeSection === 'saved' ? (
                 <section className="inbox-card" aria-labelledby="saved-heading">
                   <div className="inbox-toolbar">
