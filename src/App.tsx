@@ -4,6 +4,7 @@ import HomePage from './components/HomePage';
 import LearnSection from './components/LearnSection';
 import { MobileBottomNav, SidebarNav } from './components/Navigation';
 import PracticeSection from './components/PracticeSection';
+import SavedSection from './components/SavedSection';
 import { EMAIL_EXAMPLES } from './data/examples';
 import { NAV_ITEMS, type NavSection } from './data/navigation';
 import type { EmailDraft } from './types/draft';
@@ -167,109 +168,14 @@ export default function App() {
                   onDeleteDraft={handleDeleteDraft}
                 />
               ) : activeSection === 'saved' ? (
-                <div className="saved-stack">
-                  <section className="inbox-card" aria-labelledby="saved-drafts-heading">
-                    <div className="inbox-toolbar">
-                      <h3 id="saved-drafts-heading" className="inbox-title">
-                        Saved Drafts ({drafts.length})
-                      </h3>
-                      <button
-                        type="button"
-                        className="tab-btn active"
-                        onClick={() => setActiveSection('practice')}
-                      >
-                        Write New Draft
-                      </button>
-                    </div>
-                    {drafts.length === 0 ? (
-                      <div className="section-panel-body">
-                        <p className="section-panel-text">
-                          No email drafts saved yet. Head to <strong>Practice</strong> to compose
-                          and save your first draft.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="drafts-panel-body">
-                        <div className="drafts-list">
-                          {drafts.map((draft) => (
-                            <article key={draft.id} className="draft-item">
-                              <div className="draft-item-info">
-                                <div className="draft-item-subject">
-                                  {draft.subject.trim() || '(Untitled draft)'}
-                                </div>
-                                <div className="draft-item-meta">
-                                  {draft.to.trim() || 'No recipient'} &middot; Updated{' '}
-                                  {draft.updatedAt}
-                                </div>
-                              </div>
-                              <div className="example-card-mini-actions">
-                                <button
-                                  type="button"
-                                  className="copy-btn"
-                                  onClick={() => handleEditDraftFromSaved(draft.id)}
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  className="copy-btn danger"
-                                  onClick={() => handleDeleteDraft(draft.id)}
-                                >
-                                  Delete
-                                </button>
-                              </div>
-                            </article>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </section>
-
-                  <section className="inbox-card" aria-labelledby="saved-heading">
-                    <div className="inbox-toolbar">
-                      <h3 id="saved-heading" className="inbox-title">
-                        Saved Examples ({savedExamples.length})
-                      </h3>
-                      <button
-                        type="button"
-                        className="tab-btn active"
-                        onClick={() => setActiveSection('examples')}
-                      >
-                        Browse Examples
-                      </button>
-                    </div>
-                    {savedExamples.length === 0 ? (
-                      <div className="section-panel-body">
-                        <p className="section-panel-text">
-                          You have not saved any examples yet. Open the Examples section and tap
-                          <strong> Save</strong> on any email template to keep it here.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="examples-grid">
-                        {savedExamples.map((item) => (
-                          <article key={item.id} className="example-card">
-                            <div className="example-card-top">
-                              <span className="qa-badge">{item.category}</span>
-                              <button
-                                type="button"
-                                className="copy-btn copied"
-                                onClick={() => toggleSaveExample(item.id)}
-                              >
-                                Remove
-                              </button>
-                            </div>
-                            <h4 className="example-card-title">{item.title}</h4>
-                            <div className="example-subject">
-                              <strong>Subject:</strong> {item.subject}
-                            </div>
-                            <pre className="example-body">{item.body}</pre>
-                          </article>
-                        ))}
-                      </div>
-                    )}
-                  </section>
-                </div>
+                <SavedSection
+                  drafts={drafts}
+                  savedExamples={savedExamples}
+                  onEditDraft={handleEditDraftFromSaved}
+                  onDeleteDraft={handleDeleteDraft}
+                  onRemoveExample={toggleSaveExample}
+                  onNavigate={setActiveSection}
+                />
               ) : (
                 <section className="inbox-card section-panel" aria-labelledby="panel-heading">
                   <div className="inbox-toolbar">
