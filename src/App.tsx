@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ExamplesSection from './components/ExamplesSection';
 import HomePage from './components/HomePage';
 import LearnSection from './components/LearnSection';
 import { MobileBottomNav, SidebarNav } from './components/Navigation';
@@ -61,6 +62,8 @@ export default function App() {
 
               {activeSection === 'learn' ? (
                 <LearnSection />
+              ) : activeSection === 'examples' ? (
+                <ExamplesSection />
               ) : (
                 <section className="inbox-card section-panel" aria-labelledby="panel-heading">
                   <div className="inbox-toolbar">
