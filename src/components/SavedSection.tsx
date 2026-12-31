@@ -35,6 +35,7 @@ export default function SavedSection({
   onNavigate,
 }: SavedSectionProps) {
   const [notes, setNotes] = useState<PersonalNote[]>(loadNotes);
+  const [noteQuery, setNoteQuery] = useState('');
   const [noteTitle, setNoteTitle] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -105,6 +106,15 @@ export default function SavedSection({
     }
   };
 
+  const filteredNotes = notes.filter((n) => {
+    const q = noteQuery.trim().toLowerCase();
+    return (
+      !q ||
+      n.title.toLowerCase().includes(q) ||
+      n.content.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="saved-stack">
       <section className="inbox-card" aria-labelledby="personal-notes-heading">
@@ -162,13 +172,26 @@ export default function SavedSection({
             </div>
           </div>
 
-          {notes.length === 0 ? (
+          {notes.length > 0 ? (
+            <input
+              type="search"
+              className="form-input"
+              value={noteQuery}
+              onChange={(e) => setNoteQuery(e.target.value)}
+              placeholder="Search your personal notes..."
+              aria-label="Search personal notes"
+            />
+          ) : null}
+
+          {filteredNotes.length === 0 ? (
             <p className="intro-muted" style={{ margin: 0 }}>
-              No personal notes yet. Add a quick reminder or favorite email phrase above.
+              {notes.length === 0
+                ? 'No personal notes yet. Add a quick reminder or favorite email phrase above.'
+                : 'No notes match your search.'}
             </p>
           ) : (
             <div className="notes-grid">
-              {notes.map((note) => (
+              {filteredNotes.map((note) => (
                 <article key={note.id} className="note-card">
                   <div className="example-card-top">
                     <h4 className="note-card-title">{note.title}</h4>
