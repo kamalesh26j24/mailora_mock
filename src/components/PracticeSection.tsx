@@ -1,4 +1,13 @@
 import { useMemo, useState } from 'react';
+import type { EmailDraft } from '../types/draft';
+
+interface PracticeSectionProps {
+  drafts: EmailDraft[];
+  editingDraftId: string | null;
+  onSaveDraft: (draft: Omit<EmailDraft, 'id' | 'updatedAt'>, existingId?: string | null) => void;
+  onSelectDraftToEdit: (id: string | null) => void;
+  onDeleteDraft: (id: string) => void;
+}
 
 interface PracticePrompt {
   id: string;
@@ -49,15 +58,51 @@ const PRACTICE_PROMPTS: PracticePrompt[] = [
   },
 ];
 
-export default function PracticeSection() {
+export default function PracticeSection({
+  drafts,
+  editingDraftId,
+  onSaveDraft,
+  onSelectDraftToEdit,
+  onDeleteDraft,
+}: PracticeSectionProps) {
+  const editingDraft = drafts.find((d) => d.id === editingDraftId) ?? null;
+
   const [selectedPromptId, setSelectedPromptId] = useState<string>('leave');
-  const [to, setTo] = useState('manager@company.example');
-  const [subject, setSubject] = useState('Leave Request: Medical Leave for Tomorrow');
-  const [greeting, setGreeting] = useState('Dear Ms. Sharma,');
-  const [body, setBody] = useState('');
-  const [closing, setClosing] = useState('Best regards,\nYour Name');
+  const [to, setTo] = useState(editingDraft?.to ?? 'manager@company.example');
+  const [subject, setSubject] = useState(
+    editingDraft?.subject ?? 'Leave Request: Medical Leave for Tomorrow'
+  );
+  const [greeting, setGreeting] = useState(editingDraft?.greeting ?? 'Dear Ms. Sharma,');
+  const [body, setBody] = useState(editingDraft?.body ?? '');
+  const [closing, setClosing] = useState(editingDraft?.closing ?? 'Best regards,\nYour Name');
   const [copied, setCopied] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+
+  const loadDraftIntoForm = (draft: EmailDraft) => {
+    onSelectDraftToEdit(draft.id);
+    setTo(draft.to);
+    setSubject(draft.subject);
+    setGreeting(draft.greeting);
+    setBody(draft.body);
+    setClosing(draft.closing);
+    setReviewSubmitted(false);
+  };
+
+  const handleCancelEdit = () => {
+    onSelectDraftToEdit(null);
+    setTo('');
+    setSubject('');
+    setGreeting('');
+    setBody('');
+    setClosing('');
+  };
+
+  const handleSave = () => {
+    onSaveDraft({ to, subject, greeting, body, closing }, editingDraftId);
+    setSavedNotice(true);
+    window.setTimeout(() => setSavedNotice(false), 1800);
+  };
 
   const selectedPrompt =
     PRACTICE_PROMPTS.find((p) => p.id === selectedPromptId) ?? PRACTICE_PROMPTS[0];
@@ -339,6 +384,18 @@ export default function PracticeSection() {
             </button>
             <button
               type="button"
+              className={`action-btn secondary${savedNotice ? ' saved' : ''}`}
+              onClick={handleSave}
+              disabled={!subject.trim() && !fullEmailBody}
+            >
+              {savedNotice
+                ? 'Draft Saved!'
+                : editingDraftId
+                ? 'Update Draft'
+                : 'Save Draft'}
+            </button>
+            <button
+              type="button"
               className={`action-btn secondary${copied ? ' copied' : ''}`}
               onClick={handleCopyDraft}
               disabled={!fullEmailBody && !subject.trim()}
@@ -353,6 +410,15 @@ export default function PracticeSection() {
             >
               Clear Fields
             </button>
+            {editingDraftId ? (
+              <button
+                type="button"
+                className="action-btn secondary"
+                onClick={handleCancelEdit}
+              >
+                Cancel Edit
+              </button>
+            ) : null}
           </div>
 
           {reviewSubmitted ? (
@@ -439,6 +505,52 @@ export default function PracticeSection() {
                 );
               })}
             </div>
+          </div>
+          <div className="lesson-block">
+            <div className="review-header-row">
+              <h4 className="lesson-block-title" style={{ margin: 0 }}>
+                Saved Drafts ({drafts.length})
+              </h4>
+            </div>
+            {drafts.length === 0 ? (
+              <p className="intro-muted" style={{ margin: 0 }}>
+                No drafts saved yet. Click <strong>Save Draft</strong> above to store your email.
+              </p>
+            ) : (
+              <div className="drafts-list">
+                {drafts.map((draft) => (
+                  <article
+                    key={draft.id}
+                    className={`draft-item${draft.id === editingDraftId ? ' active' : ''}`}
+                  >
+                    <div className="draft-item-info">
+                      <div className="draft-item-subject">
+                        {draft.subject.trim() || '(Untitled draft)'}
+                      </div>
+                      <div className="draft-item-meta">
+                        {draft.to.trim() || 'No recipient'} &middot; Updated {draft.updatedAt}
+                      </div>
+                    </div>
+                    <div className="example-card-mini-actions">
+                      <button
+                        type="button"
+                        className="copy-btn"
+                        onClick={() => loadDraftIntoForm(draft)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="copy-btn danger"
+                        onClick={() => onDeleteDraft(draft.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
