@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react';
 import type { EmailExample } from '../data/examples';
 import type { NavSection } from '../data/navigation';
 import type { EmailDraft } from '../types/draft';
-
-interface PersonalNote {
-  id: string;
-  title: string;
-  content: string;
-  updatedAt: string;
-}
+import type { PersonalNote } from '../types/note';
 
 const NOTES_STORAGE_KEY = 'mailora_personal_notes';
 
