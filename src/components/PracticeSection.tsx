@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { EmailDraft } from '../types/draft';
+import { estimateReadTime } from '../utils/date';
 import EmailQuiz from './EmailQuiz';
 
 interface PracticeSectionProps {
@@ -208,6 +209,8 @@ export default function PracticeSection({
   );
   const reviewPercent = totalChecks ? Math.round((completedCount / totalChecks) * 100) : 0;
   const wordCount = body.trim() ? body.trim().split(/\s+/).length : 0;
+  const charCount = body.length;
+  const readTime = estimateReadTime(fullEmailBody);
 
   const suggestions = useMemo(() => {
     const tips: { type: 'improve' | 'tone' | 'good'; text: string }[] = [];
@@ -364,7 +367,10 @@ export default function PracticeSection({
 
             <label className="form-field">
               <span className="form-label">
-                Body <span className="form-hint">({wordCount} words)</span>
+                Body{' '}
+                <span className="form-hint">
+                  ({wordCount} words &middot; {charCount} chars &middot; ~{readTime} read)
+                </span>
               </span>
               <textarea
                 className="form-textarea"
