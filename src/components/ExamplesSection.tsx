@@ -9,6 +9,8 @@ const CATEGORY_FILTERS: CategoryFilter[] = [
   'Apology',
   'Enquiry',
   'Thank-You',
+  'Meeting Request',
+  'Job Application',
 ];
 
 interface ExamplesSectionProps {
